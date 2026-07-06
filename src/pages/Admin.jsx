@@ -101,6 +101,9 @@ function Admin() {
 
   const [error, setError] = useState("");
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterType, setFilterType] = useState("all");
+
   const fetchContacts = async () => {
     try {
       setLoading(true);
@@ -153,6 +156,22 @@ function Admin() {
     sessionStorage.removeItem("adminAuth");
   };
 
+  const totalCount = contacts.length;
+  const withImageCount = contacts.filter((c) => c.image).length;
+
+  const filteredContacts = contacts.filter((contact) => {
+    const matchesSearch =
+      contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      contact.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      contact.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      contact.message.toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesFilter =
+      filterType === "all" || (filterType === "image" && contact.image);
+
+    return matchesSearch && matchesFilter;
+  });
+
   if (!isAuthenticated) {
     return <AdminLogin onLogin={handleLogin} />;
   }
@@ -177,28 +196,75 @@ function Admin() {
 
   return (
     <div className="contact-card">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-        <h2>Admin Dashboard</h2>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+        <h2 style={{ margin: 0 }}>Admin Dashboard</h2>
         <button 
           className="delete-btn" 
           onClick={handleLogout}
           style={{ 
-            padding: "8px 16px", 
+            padding: "10px 18px", 
             fontSize: "14px", 
-            boxShadow: "3px 3px 0 #111",
-            margin: 0
+            boxShadow: "4px 4px 0 #111",
+            margin: 0,
+            cursor: "pointer"
           }}
         >
           Logout
         </button>
       </div>
 
-      <p className="form-description">
-        Total Contacts : <strong>{contacts.length}</strong>
-      </p>
+      <div className="admin-stats-grid">
+        <div className="admin-stat-card">
+          <div className="admin-stat-number stat-number-blue">{totalCount}</div>
+          <div className="admin-stat-label">Total Submissions</div>
+        </div>
+        <div className="admin-stat-card">
+          <div className="admin-stat-number stat-number-yellow">{withImageCount}</div>
+          <div className="admin-stat-label">With Attachments</div>
+        </div>
+      </div>
+
+      <div className="admin-controls-panel">
+        <div className="search-input-wrapper">
+          <svg
+            className="search-icon-svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            placeholder="Search name, email, message..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+
+        <button
+          className={`filter-badge-btn ${filterType === "all" ? "active" : ""}`}
+          onClick={() => setFilterType("all")}
+        >
+          All Submissions
+        </button>
+
+        <button
+          className={`filter-badge-btn ${filterType === "image" ? "active" : ""}`}
+          onClick={() => setFilterType("image")}
+        >
+          With Images
+        </button>
+      </div>
 
       <ContactTable
-        contacts={contacts}
+        contacts={filteredContacts}
         onDelete={handleDelete}
       />
 

@@ -89,19 +89,19 @@ function ContactTable({
                     </tr>
                     {expandedId === contact._id && (
                       <tr>
-                        <td colSpan="5" style={{ background: "#fffef8", padding: "20px", border: "2px solid #111" }}>
+                        <td colSpan="5" className="expanded-detail-box" style={{ padding: "20px", border: "2px solid #111" }}>
                           <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
                             <div>
-                              <strong style={{ fontSize: "15px", display: "block", marginBottom: "6px" }}>Message:</strong>
-                              <p style={{ whiteSpace: "pre-wrap", color: "#333", lineHeight: "1.6" }}>
+                              <strong style={{ fontSize: "14px", display: "block", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>Message Content:</strong>
+                              <p style={{ whiteSpace: "pre-wrap", color: "#222", lineHeight: "1.7", background: "white", padding: "16px", border: "3px solid #111", boxShadow: "4px 4px 0 #111" }}>
                                 {contact.message}
                               </p>
                             </div>
                             {contact.image && (
                               <div>
-                                <strong style={{ fontSize: "15px", display: "block", marginBottom: "6px" }}>Attached Image:</strong>
+                                <strong style={{ fontSize: "14px", display: "block", marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>Attached Image:</strong>
                                 <div style={{ marginTop: "10px" }}>
-                                  <a href={contact.image} target="_blank" rel="noopener noreferrer">
+                                  <a href={contact.image} target="_blank" rel="noopener noreferrer" className="attached-image-link">
                                     <img
                                       src={contact.image}
                                       alt="Attachment preview"
@@ -109,7 +109,7 @@ function ContactTable({
                                         maxWidth: "100%",
                                         maxHeight: "350px",
                                         border: "3px solid #111",
-                                        boxShadow: "5px 5px 0 #111"
+                                        boxShadow: "6px 6px 0 #111"
                                       }}
                                     />
                                   </a>
