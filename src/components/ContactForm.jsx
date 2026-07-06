@@ -6,6 +6,7 @@ const initialForm = {
   email: "",
   subject: "",
   message: "",
+  image: "",
 };
 
 function ContactForm() {
@@ -18,6 +19,8 @@ function ContactForm() {
   const [success, setSuccess] = useState(false);
 
   const [loading, setLoading] = useState(false);
+
+  const [fileName, setFileName] = useState("");
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -37,6 +40,33 @@ function ContactForm() {
     return errors.find((error) => error.field === fieldName)?.message;
   };
 
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        alert("File size exceeds 5MB limit.");
+        return;
+      }
+      setFileName(file.name);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData((prev) => ({
+          ...prev,
+          image: reader.result, // base64 string
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setFileName("");
+    setFormData((prev) => ({
+      ...prev,
+      image: "",
+    }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -53,6 +83,7 @@ function ContactForm() {
       setServerMessage(response.message);
 
       setFormData(initialForm);
+      setFileName("");
     } catch (error) {
       if (error.errors) {
         setErrors(error.errors);
@@ -144,6 +175,42 @@ function ContactForm() {
 
           {getFieldError("message") && (
             <small className="error-text">{getFieldError("message")}</small>
+          )}
+        </div>
+
+        <div className="file-upload-wrapper">
+          <label>Attach Image <span style={{ fontWeight: "normal", color: "#666" }}>(optional)</span></label>
+          
+          {!formData.image ? (
+            <div className="file-upload-dropzone">
+              <span className="file-upload-icon">📎</span>
+              <div className="file-upload-text">Click to upload an image</div>
+              <div className="file-upload-info">JPEG, PNG, WebP, GIF — max 5MB</div>
+              <input 
+                type="file" 
+                accept="image/*" 
+                onChange={handleFileChange} 
+              />
+            </div>
+          ) : (
+            <div className="file-preview-container">
+              <img 
+                src={formData.image} 
+                alt="Upload preview" 
+                className="file-preview-img" 
+              />
+              <div className="file-preview-details">
+                <div className="file-preview-name">{fileName || "Selected Image"}</div>
+                <div className="file-preview-info">Ready to upload</div>
+              </div>
+              <button 
+                type="button" 
+                className="file-remove-btn" 
+                onClick={handleRemoveFile}
+              >
+                Remove
+              </button>
+            </div>
           )}
         </div>
 
